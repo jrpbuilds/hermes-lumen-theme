@@ -11,25 +11,21 @@ Hermes Desktop updates, see [COMPATIBILITY.md](./COMPATIBILITY.md).
 
 ## Install options
 
-The README intentionally shows only the standard user install. The full
-installer behaviour is documented here for maintainers and local development.
+The README shows the primary managed path. Release-download flags, checkout
+sync, and the agent-enable caveat are documented here.
 
-After a release tag is published, the standalone `install.sh` downloads that
-release's committed `desktop/plugin.js`
-and installs it into `$HERMES_HOME/desktop-plugins/lumen` (or
-`~/.hermes/desktop-plugins/lumen` when `HERMES_HOME` is unset). It needs only
-`curl`, not Node or a checkout. Download the script and run it (piped-in
-execution accepts the same flags). Override the complete destination with
-either `--dir PATH` or `LUMEN_INSTALL_DIR`:
+`hermes plugins install jrpbuilds/hermes-lumen-theme` is the consumer install:
+it clones into `~/.hermes/plugins/lumen` from `plugin.yaml`'s `name:`, and the
+desktop-half reconcile materializes `desktop/` into
+`desktop-plugins/lumen` with a package marker. That leaves the desktop plugin
+**off** until the desktop switch on the Plugins page is turned on.
+`hermes plugins enable` alone does not paint the theme — Lumen has no agent
+half. After a release, consumers update with `hermes plugins update lumen`
+(managed installs track the release-only `stable` branch).
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/jrpbuilds/hermes-lumen-theme/main/install.sh -o /tmp/lumen-install.sh
-bash /tmp/lumen-install.sh --dir PATH
-LUMEN_INSTALL_DIR=PATH bash /tmp/lumen-install.sh
-```
-
-From a checkout, the same script builds and installs by default. It requires
-Node >= 22.22.2; `--no-build` instead installs the committed artifact:
+From a checkout, `./install.sh` builds and syncs into `desktop-plugins/lumen`
+(no package marker — already on). It requires Node >= 22.22.2; `--no-build`
+instead installs the committed artifact:
 
 ```bash
 ./install.sh
@@ -37,24 +33,26 @@ Node >= 22.22.2; `--no-build` instead installs the committed artifact:
 ./install.sh --dir PATH
 ```
 
-Hermes can install the unified package directly from GitHub:
+After a release tag is published, the standalone `install.sh` downloads that
+release's committed `desktop/plugin.js` and installs it into
+`$HERMES_HOME/desktop-plugins/lumen` (or `~/.hermes/desktop-plugins/lumen`
+when `HERMES_HOME` is unset). It needs only `curl`, not Node or a checkout.
+Download the script and run it (piped-in execution accepts the same flags).
+Override the complete destination with either `--dir PATH` or
+`LUMEN_INSTALL_DIR`:
 
 ```bash
-hermes plugins install jrpbuilds/hermes-lumen-theme
+curl -fsSL https://raw.githubusercontent.com/jrpbuilds/hermes-lumen-theme/main/install.sh -o /tmp/lumen-install.sh
+bash /tmp/lumen-install.sh --dir PATH
+LUMEN_INSTALL_DIR=PATH bash /tmp/lumen-install.sh
 ```
 
-That clone is placed under `~/.hermes/plugins/lumen`. Hermes Desktop copies its
-`desktop/` half into the app-level plugin root and registers it after a restart.
-Because Lumen is a custom source rather than a catalog entry, the CLI asks the
-user to review and approve its security scan during installation. Noninteractive
-automation must make that trust decision explicitly with `--force`.
-Once the release-only `stable` branch is the repository default, update it
-with `hermes plugins update lumen`. A managed install made while the default
-branch was `main` must be reinstalled to switch update tracks.
+A headless host does not need the native app: enable the Webapp, run
+`hermes webapp`, and the same `desktop-plugins/lumen` folder is what the tab
+loads.
 
-The curl path remains a standalone fallback. A user moving from it to the
-managed package must move `~/.hermes/desktop-plugins/lumen` aside first; a
-marker-less standalone folder intentionally blocks package materialization.
+Do not symlink `plugin.js` into that folder. The Webapp reader refuses a
+linked entry file.
 
 ## Getting started
 
@@ -64,7 +62,10 @@ npm run dev     # build --watch, synced into ~/.hermes/desktop-plugins/lumen
 ```
 
 Hermes Desktop watches that file and hot-reloads the plugin on save, so
-edits to `src/` appear in the running app within a couple of seconds.
+edits to `src/` appear in the running app within a couple of seconds. The
+Webapp's file watch does not fire. After a save, run Command palette →
+Reload desktop plugins in the Webapp tab. The visible-tab poll only picks up
+new and removed plugin folders, not edits to one that is already loaded.
 
 ## Project structure
 
@@ -95,12 +96,13 @@ edits to `src/` appear in the running app within a couple of seconds.
 
 ## Why a committed build artifact
 
-Hermes Desktop evaluates a desktop plugin as a single self-contained ES module
-that may only import `@hermes/plugin-sdk` and `react*` — so multi-file sources
-require bundling. Committing the built `desktop/plugin.js` means `hermes plugins
-install` works straight from this repo with no build step on the consumer
-side; `scripts/check-artifact.mjs` (run by `npm run check` and CI) fails if
-the committed artifact drifts from `src/`.
+Hermes Desktop and the Webapp evaluate a desktop plugin as a single
+self-contained ES module that may only import `@hermes/plugin-sdk` and
+`react*` — so multi-file sources require bundling. Committing the built
+`desktop/plugin.js` means `./install.sh` and the Webapp's desktop-plugin
+install can use this repo with no build step on the consumer side;
+`scripts/check-artifact.mjs` (run by `npm run check` and CI) fails if the
+committed artifact drifts from `src/`.
 
 ## Checks and tests
 
@@ -126,8 +128,9 @@ the committed artifact drifts from `src/`.
       sidebar/composer/Kanban/capabilities selector fixtures, and unreleased
       package/changelog version parity. This is a fast compatibility guard,
       not a rendered-pixel or real Hermes Desktop test.
-    - `package.test.ts` — managed package manifest fields, version parity, and
-      the required Desktop package half.
+    - `package.test.ts` — managed package identity (`plugin.yaml` ↔ package
+      version), the Desktop plugin half, and README phrases for the managed
+      install / update path plus the enable caveat.
 - **artifact parity** — the committed `desktop/plugin.js` must byte-match a fresh
   build; rebuild and re-commit after any `src/` change.
 
@@ -139,3 +142,23 @@ the committed artifact drifts from `src/`.
 3. Refresh the vendored type mirrors and the built-ins fixture if the app's
    contracts changed (see the mirror table there).
 4. Update the "Validated against" line at the top of that doc.
+
+## Release
+
+There is no release automation. Cut a release by hand:
+
+1. Land the version bump as a complete `## [x.y.z]` section at the top of
+   `CHANGELOG.md` (no open Unreleased block — the version-parity test requires
+   `package.json`'s version to equal the topmost undated heading). Bump
+   `package.json` / lock, `plugin.yaml`, and pin `install.sh`'s `ARTIFACT_URL`
+   to the new tag. Rebuild `desktop/plugin.js` so artifact parity holds.
+2. Run `npm run check`.
+3. Commit the prep, then create an annotated tag `vX.Y.Z` whose message
+   summarizes the release.
+4. Push `main` and the tag.
+5. Create a GitHub Release from the changelog section:
+   `gh release create vX.Y.Z --title "Lumen X.Y.Z" --notes-file …`
+6. Fast-forward the local `stable` branch to the new tag and push it, so the
+   managed-update channel stays on the release line.
+
+Do not force-push, amend older tags, or invent new release automation.

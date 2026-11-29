@@ -411,3 +411,11 @@
     border: 2px solid transparent;
     background-clip: padding-box;
 }
+
+/* Same Firefox fallback as the sessions sidebar. Chromium keeps the pseudos. */
+@supports (-moz-appearance: none) {
+    :root[data-hermes-theme="lumen"] [data-slot="bots-roster"] {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--ui-text-tertiary) 28%, transparent) transparent;
+    }
+}

@@ -87,7 +87,7 @@ done_message() {
 # the committed artifact directly.
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
 if [ ! -f "$SCRIPT_PATH" ] || [ ! -f "$(dirname -- "$SCRIPT_PATH")/package.json" ]; then
-  ARTIFACT_URL="${LUMEN_ARTIFACT_URL:-https://raw.githubusercontent.com/jrpbuilds/hermes-lumen-theme/v1.4.1/desktop/plugin.js}"
+  ARTIFACT_URL="${LUMEN_ARTIFACT_URL:-https://raw.githubusercontent.com/jrpbuilds/hermes-lumen-theme/v1.5.0/desktop/plugin.js}"
   INSTALL_DIR="${LUMEN_INSTALL_DIR:-}"
 
   while [ $# -gt 0 ]; do

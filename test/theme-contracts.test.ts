@@ -305,14 +305,31 @@ describe("Lumen theme contracts", () => {
         // action cluster, so nothing there may match.
         const actionContainment = selector(
             "sidebar.css",
-            `${LUMEN_SCOPE} [data-tour="sessions-sidebar"] [data-sessions-mode] > [data-slot="sidebar-group"] > div:first-child > :last-child:has(button) :is(button, [class~="size-6"])`,
+            `${LUMEN_SCOPE}:not([data-hermes-desktop-host="browser"]) [data-tour="sessions-sidebar"] [data-sessions-mode] > [data-slot="sidebar-group"] > div:first-child > :last-child:has(button) :is(button, [class~="size-6"])`,
         )
 
         expect(document.querySelectorAll(actionContainment)).toHaveLength(3)
+        document.documentElement.setAttribute("data-hermes-desktop-host", "browser")
+        expect(document.querySelectorAll(actionContainment)).toHaveLength(0)
+        document.documentElement.removeAttribute("data-hermes-desktop-host")
         // The label-only section header's button is not inside an action cluster:
         // the header's last child is the button itself, which has no button
         // descendants, so `:has(button)` excludes it.
         expect(document.querySelectorAll(`${actionContainment} [role="button"]`)).toHaveLength(0)
+
+        selector(
+            "sidebar.css",
+            `${LUMEN_SCOPE}[data-hermes-desktop-host="browser"] [data-tour="sessions-sidebar"] [data-sessions-mode] > [data-slot="sidebar-group"] > div:first-child > :last-child:has(button) :is(button, [class~="size-6"])`,
+        )
+        const sidebarCss = readSource("src/styles/sidebar.css")
+
+        expect(sidebarCss).toMatch(
+            /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*data-hermes-desktop-host="browser"/,
+        )
+        expect(sidebarCss).toContain("scrollbar-width: thin")
+        expect(sidebarCss).toContain("@supports (-moz-appearance: none)")
+        expect(readSource("src/styles/bots.css")).toContain("scrollbar-width: thin")
+        expect(readSource("src/styles/bots.css")).toContain("@supports (-moz-appearance: none)")
     })
 
     it("removed the section-pill accent rail and keeps the pill geometry", () => {

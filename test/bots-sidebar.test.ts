@@ -26,13 +26,41 @@ const normalizeCss = (value: string): string => value.replace(/["']/g, '"')
 const FLAT_CSS = normalizeCss(CSS.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\s+/g, " "))
 
 /** Every selector list in the stylesheet, ready to hand to querySelectorAll. */
-function selectors(): string[] {
-    return CSS.replace(/\/\*[\s\S]*?\*\//g, " ")
-        .split("}")
-        .map(chunk => chunk.split("{")[0]?.trim() ?? "")
-        .filter(Boolean)
-        .map(selector => selector.replace(/\s+/g, " "))
-        .filter(selector => !selector.includes("::"))
+function selectors(css = CSS.replace(/\/\*[\s\S]*?\*\//g, " ")): string[] {
+    const headers: string[] = []
+    let cursor = 0
+
+    while (cursor < css.length) {
+        const open = css.indexOf("{", cursor)
+
+        if (open === -1) {
+            break
+        }
+
+        const header = css.slice(cursor, open).trim().replace(/\s+/g, " ")
+        let depth = 1
+        let close = open + 1
+
+        while (close < css.length && depth > 0) {
+            if (css[close] === "{") {
+                depth += 1
+            } else if (css[close] === "}") {
+                depth -= 1
+            }
+
+            close += 1
+        }
+
+        if (header.startsWith("@")) {
+            headers.push(...selectors(css.slice(open + 1, close - 1)))
+        } else if (header && !header.includes("::")) {
+            headers.push(header)
+        }
+
+        cursor = close
+    }
+
+    return headers
 }
 
 /**

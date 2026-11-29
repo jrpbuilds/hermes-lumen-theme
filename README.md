@@ -4,7 +4,7 @@
 
 <a href="https://www.jrpbuilds.co.uk/projects/lumen/"><img src="https://raw.githubusercontent.com/jrpbuilds/hermes-lumen-theme/main/docs/lumen-banner.webp" alt="Lumen" width="100%"></a>
 
-**A brighter, clearer, more spacious theme for [Hermes Desktop](https://github.com/NousResearch/hermes-agent).**
+**A brighter, clearer, more spacious theme for [Hermes Desktop](https://github.com/NousResearch/hermes-agent) — in the native app and the Webapp.**
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/jrpbuilds/hermes-lumen-theme/ci.yml?branch=main&label=CI)](https://github.com/jrpbuilds/hermes-lumen-theme/actions/workflows/ci.yml)
@@ -15,9 +15,10 @@
 
 Lumen makes Hermes Desktop easier to scan: clearer surfaces, readable controls
 and thoughtfully tuned light and dark palettes, without changing how Hermes
-works.
+works. The same plugin brightens the Hermes Webapp — the desktop workspace
+served in a browser tab (Hermes v0.23.0+).
 
-> Built and tested against Hermes Desktop **v0.21.x** — see
+> Built and tested against Hermes Desktop **v0.23.x** — see
 > [COMPATIBILITY.md](./docs/COMPATIBILITY.md) for what that covers and what can
 > break on app updates.
 
@@ -32,23 +33,55 @@ hermes plugins install jrpbuilds/hermes-lumen-theme
 Lumen is not in the Hermes catalog, so Hermes will ask you to review and
 approve its security scan before installing this custom source.
 
+Restart Hermes Desktop so it materializes the desktop half into
+`desktop-plugins/lumen`. The desktop half ships off until you turn it on:
+**Capabilities → Plugins → Lumen**, enable the desktop switch. Then pick
+**Lumen** in the theme picker (Cmd/Ctrl-K → theme, Appearance settings, or
+`/skin`). You can also choose the bundled Lumen workspace layout in the layout
+picker.
+
+`hermes plugins enable` does not paint the theme — that switch covers the
+agent half, and Lumen has none. The clarity layer activates whenever the Lumen
+skin is active and stays inert otherwise.
+
+Theme choice is stored in `ui-preferences.json` in the Hermes home, so the
+native app and every Webapp tab on that computer share it.
+
 After a future release, update it with:
 
 ```bash
 hermes plugins update lumen
 ```
 
-Then restart Hermes Desktop so it loads the updated Desktop package half.
-
 Managed Lumen installs use the release-only `stable` branch. If you installed
 an earlier managed copy while it tracked `main`, reinstall it after the
 repository default changes so later `hermes plugins update lumen` commands
 stay on the stable channel.
 
-Then pick **Lumen** in the theme picker (Cmd/Ctrl-K → theme, Appearance settings,
-or `/skin`). The clarity layer activates automatically whenever the Lumen skin
-is active and stays inert otherwise. You can also choose the bundled Lumen
-workspace layout in the layout picker.
+### Webapp (including headless hosts)
+
+The same install lands in the host's `desktop-plugins/` folder. On a headless
+host, turn the Webapp on and open it:
+
+```bash
+hermes config set webapp.enabled true
+hermes gateway restart
+hermes webapp
+```
+
+Enable the desktop switch if needed, then pick Lumen. No native app is
+required.
+
+### Checkout / development
+
+From a checkout, build and sync with:
+
+```bash
+./install.sh
+```
+
+A release install without Node (curl the tagged `install.sh`) is documented in
+[DEVELOPMENT.md](./docs/DEVELOPMENT.md).
 
 ## What it changes
 

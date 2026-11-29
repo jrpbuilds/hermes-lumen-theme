@@ -8,7 +8,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-/** The Desktop half of Lumen's unified Hermes package. */
+/** The desktop plugin Hermes Desktop and the Webapp both load. */
 export const ARTIFACT = path.join(ROOT, "desktop", "plugin.js")
 export const ENTRY = path.join(ROOT, "src/plugin.ts")
 

@@ -2,6 +2,29 @@
 
 All notable Lumen releases are documented here.
 
+## [1.5.0]
+
+Hermes v0.23 opened the desktop workspace to the browser, and this release
+carries Lumen's light across the threshold: one plugin now brightens both
+the native app and the Webapp — the same desktop workspace the gateway
+serves in a browser tab. The weave gains two threads: a browser host that
+says who it is (`data-hermes-desktop-host="browser"`), and a Firefox that
+styles scrollbars its own way.
+
+### Added
+
+- **Hermes Webapp support.** The clarity layer runs in the browser-hosted desktop (Hermes v0.23.0+): theme, workspace layout, section glyphs and sidebar-search focus all work in the tab. Theme choice lives in the shared `ui-preferences.json`, so the light you pick at your desk is the light you get in the browser, on every tab of the same machine.
+- **Firefox scrollbar styling.** The sessions sidebar and Bots roster paint a thin, themed scrollbar through the standard `scrollbar-width: thin` and `scrollbar-color` properties, guarded by `@supports (-moz-appearance: none)` so Chromium — native Desktop included — keeps the existing WebKit rules untouched.
+
+### Changed
+
+- **Touch-sized where it should be.** On a coarse-pointer Webapp tab, sessions-header action controls keep Hermes' own touch sizing instead of being forced under the compact 1.25rem cap; native Desktop and fine-pointer browsers keep the cap unchanged.
+- **Install docs rewoven.** README and DEVELOPMENT now spell out the whole managed path — `hermes plugins install`, restart, the desktop half's switch on the Plugins page, then pick Lumen — including the Webapp enable steps for a headless host, the note that `hermes plugins enable` alone does not paint the theme, and that a Webapp tab picks up plugin edits through Reload desktop plugins.
+
+### Compatibility
+
+- Validated against Hermes Desktop v0.23.2+canary (`f7e2898aae`); Webapp host deltas checked at hermes-agent `d71a65744c` (2026-11-27). The Webapp surface requires Hermes v0.23.0 or newer.
+
 ## [1.4.1]
 
 ### Fixed

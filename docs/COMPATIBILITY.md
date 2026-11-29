@@ -12,6 +12,20 @@ rule covers the review scope tabs and their narrow-pane TabDropdown fallback
 (`scope-row.tsx`); the workspace layout tree was checked against the current
 `pane-shell/tree` model.
 
+**Webapp:** the same `desktop/plugin.js` loads in the browser-hosted desktop
+(`data-hermes-desktop-host="browser"`). Host-specific anchors were checked
+against hermes-agent `d71a65744c` (2026-11-27). The composer primary control
+is still `button.bg-foreground`; its coarse-pointer size is
+`--composer-control-primary-size: 2.75rem`, so the existing fill follows and
+no host rule was added. Session-header actions are not promoted to 44px, so
+the 1.25rem cap is skipped only for a coarse pointer on the browser host. A
+fine pointer in the browser keeps the native cap. `[scrollbar-gutter:stable]`
+is still on `[data-sessions-mode]`. Firefox ignores the WebKit scrollbar
+pseudos; those surfaces also set `scrollbar-width` and `scrollbar-color`
+inside `@supports (-moz-appearance: none)`, which Chromium (native Desktop
+included) does not apply. This was a source check of those deltas, not a
+rendered pass of every surface in a Webapp tab.
+
 **Bots integration:** the hermes-bots DOM is now **vendored inside the desktop
 app** at `apps/desktop/src/plugins/hermes-bots/` (no longer a separately
 versioned plugin), so app updates and Bots DOM changes arrive together.
@@ -126,14 +140,20 @@ Ordered roughly by breakage likelihood:
    the search field. That holds only while the app keeps
    `[scrollbar-gutter:stable]` on `[data-sessions-mode]`
    (`apps/desktop/src/app/chat/sidebar/index.tsx`) and the styled scrollbar
-   width matches the variable. Symptom: the two hairlines drift apart again.
+   width matches the variable. Firefox ignores the WebKit pseudos and uses
+   `scrollbar-width: thin` plus a themed `scrollbar-color` instead
+   (`scrollbar-width` only accepts auto | thin | none). Symptom: the two
+   hairlines drift apart again.
    Section spacing is also symmetric around each divider by construction: it
    relies on the app's `SidebarGroup` padding (overridden), the header pill's
    `SidebarSectionHeader` wrapper (`sessions-section.tsx`), and group content
    being rendered only while a section is open. The section pill's trailing
    action cluster (the header's last child holding the "+" and filter-menu
    controls) is capped to the pill's 1.25rem content box via the app's
-   `size-6` utility on those controls. Symptom: icon-bearing headers
+   `size-6` utility on those controls. Native Desktop always takes that cap.
+   A Webapp tab takes it only for a fine pointer; a coarse pointer keeps the
+   app's `size-6` so the controls are not forced under the touch size the
+   rest of the browser host uses. Symptom: icon-bearing headers
    (Projects) grow taller than icon-less ones (Pinned) again if the app stops
    using `size-6` on those controls.
 8. **App token overrides** (`src/styles/tokens.css`) — pins

@@ -30,7 +30,9 @@
  * Tip's asChild trigger replaces Button's data-slot with tooltip-trigger, so
  * this intentionally targets the native button element instead. The darker
  * hover surface below intentionally deepens the app's own `hover:`
- * foreground mix.
+ * foreground mix. On a coarse-pointer Webapp the same button grows through
+ * `--composer-control-primary-size` (2.75rem) and keeps `bg-foreground`, so
+ * this fill follows without a host-specific rule.
  */
 :root[data-hermes-theme="lumen"]:not([data-hermes-mode="dark"])
     [data-slot="composer-surface"]

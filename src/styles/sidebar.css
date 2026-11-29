@@ -164,9 +164,12 @@
  * icon-bearing headers (Projects) taller than icon-less ones (Pinned). Cap the
  * cluster's controls to the pill's content box so every section header matches.
  * The cluster is the header's last child and the only one that holds buttons.
+ * The Webapp does not grow these controls to its 44px touch size, so a coarse
+ * pointer there keeps the app's own `size-6` instead of shrinking under it.
+ * A fine pointer in the browser keeps the same cap as native Desktop.
  * See docs/COMPATIBILITY.md.
  */
-:root[data-hermes-theme="lumen"]
+:root[data-hermes-theme="lumen"]:not([data-hermes-desktop-host="browser"])
     [data-tour="sessions-sidebar"]
     [data-sessions-mode]
     > [data-slot="sidebar-group"]
@@ -175,6 +178,19 @@
     :is(button, [class~="size-6"]) {
     width: 1.25rem;
     height: 1.25rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :root[data-hermes-theme="lumen"][data-hermes-desktop-host="browser"]
+        [data-tour="sessions-sidebar"]
+        [data-sessions-mode]
+        > [data-slot="sidebar-group"]
+        > div:first-child
+        > :last-child:has(button)
+        :is(button, [class~="size-6"]) {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
 }
 
 /*
@@ -373,6 +389,22 @@
     background: color-mix(in srgb, var(--ui-text-secondary) 42%, transparent);
     border: 2px solid transparent;
     background-clip: padding-box;
+}
+
+/*
+ * Firefox ignores the WebKit scrollbar pseudos, so the hairline inset (tied
+ * to --lumen-sidebar-scrollbar-width) would drift from the real gutter.
+ * scrollbar-width only accepts auto | thin | none — a length is invalid.
+ * Chromium, including native Desktop, does not honor -moz-appearance and
+ * keeps the pseudos above.
+ */
+@supports (-moz-appearance: none) {
+    :root[data-hermes-theme="lumen"]
+        [data-tour="sessions-sidebar"]
+        :is([data-slot="sidebar-content"], [data-sessions-mode]) {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--ui-text-tertiary) 28%, transparent) transparent;
+    }
 }
 
 /* ==========================================================================
