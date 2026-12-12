@@ -25,9 +25,9 @@ describe("built desktop/plugin.js", () => {
         expect(readableArtifact).toMatch(/\[data-hermes-mode=["']dark["']\]/)
     })
 
-    it("scales through the app's baseSize field instead of a CSS override", () => {
-        expect(artifact).toContain('baseSize: "1.125rem"')
-        expect(artifact).not.toMatch(/font-size:\s*18px\s*!important/)
+    it("leaves the global scale to the app instead of a baseSize or CSS override", () => {
+        expect(artifact).not.toMatch(/baseSize\s*:/)
+        expect(artifact).not.toMatch(/font-size:\s*18px/)
     })
 
     it("carries the third-party attribution", () => {
@@ -65,10 +65,12 @@ describe("built desktop/plugin.js", () => {
         expect(artifact).not.toContain("data-radix-select-item-text")
     })
 
-    it("bundles the self-hosted Manrope font", () => {
-        expect(artifact).toContain('font-family: "Manrope"')
-        expect(artifact).toContain("data:font/woff2;base64,")
-        expect(artifact).not.toContain("fonts.googleapis.com/css2?family=Manrope")
+    it("ships no fonts — the app's stock typography renders everywhere", () => {
+        // Colors only: no @font-face, no embedded woff2, no font stacks.
+        expect(artifact).not.toContain("@font-face")
+        expect(artifact).not.toContain("data:font/woff2;base64,")
+        expect(artifact).not.toContain("Hanken Grotesk")
+        expect(artifact).not.toContain("Manrope")
     })
 
     it("bundles the branded transcript scaffold gradient", () => {

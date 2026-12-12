@@ -14,20 +14,11 @@ export const theme: DesktopTheme = {
     label: "Lumen",
     description: "A brighter, clearer, more spacious Hermes",
 
+    // Colors only: no typography, no scale knobs, no font pins anywhere in
+    // the clarity layer — the app renders its own stock faces (system UI
+    // sans, JetBrains-Mono-first mono, the redesign's Mona Sans/Oswald).
     colors: LIGHT,
     darkColors: DARK,
-
-    typography: {
-        fontSans:
-            'Manrope, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", emoji',
-        fontMono: '"JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
-        // 1.125rem = 18px — the global scale the clarity layer used to force
-        // with a root-level !important override. The app now paints this
-        // field as --dt-base-size on the real :root
-        // (apps/desktop/src/themes/context.tsx), so every rem-based size in
-        // the app scales through the supported path instead.
-        baseSize: "1.125rem",
-    },
 
     terminal: LIGHT_TERMINAL,
     darkTerminal: DARK_TERMINAL,

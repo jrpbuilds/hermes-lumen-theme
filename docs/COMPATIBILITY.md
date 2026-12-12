@@ -6,20 +6,26 @@ Hermes Desktop updates can change the anchor points even when Lumen's code is
 untouched. This file records what the current release was validated against
 and where the fragile anchors are, so an app update has a concrete checklist.
 
-**Core theme contracts validated against: Hermes Desktop v0.23.2+canary**
-(hermes-agent `apps/desktop` at `f7e2898aae`, 2026-11-18). The SegmentedControl
-rule covers the review scope tabs and their narrow-pane TabDropdown fallback
-(`scope-row.tsx`); the workspace layout tree was checked against the current
-`pane-shell/tree` model.
+**Core theme contracts validated against: Hermes Desktop redesign
+(design-pass-12-02, Global Nav Sidebar era)** at hermes-agent `apps/desktop`
+`403e210263` (2026-12-03), re-anchored against `a3652e6ae6` (2026-12-12):
+anchor audit 0 missing, accent-contrast pairs recomputed for the current
+redesign. This pass hands element sizing back to the app: Lumen contributes
+no `typography.baseSize`, strips all legacy geometry overrides, and pins no
+conversation text scale (the app's chat-text-scale store writes both scale
+vars inline on `:root` at boot and again on every change — pinning would
+fight the store) — paint only.
+The SegmentedControl rule covers the review scope tabs and their narrow-pane
+TabDropdown fallback (`scope-row.tsx`); the workspace layout tree was checked
+against the current `pane-shell/tree` model.
 
 **Webapp:** the same `desktop/plugin.js` loads in the browser-hosted desktop
 (`data-hermes-desktop-host="browser"`). Host-specific anchors were checked
-against hermes-agent `d71a65744c` (2026-11-27). The composer primary control
-is still `button.bg-foreground`; its coarse-pointer size is
+against hermes-agent `d71a65744c` (2026-11-27) and **need a fresh pass
+against the redesign**. The composer primary control is still
+`button.bg-foreground`; its coarse-pointer size is
 `--composer-control-primary-size: 2.75rem`, so the existing fill follows and
-no host rule was added. Session-header actions are not promoted to 44px, so
-the 1.25rem cap is skipped only for a coarse pointer on the browser host. A
-fine pointer in the browser keeps the native cap. `[scrollbar-gutter:stable]`
+no host rule was added. `[scrollbar-gutter:stable]`
 is still on `[data-sessions-mode]`. Firefox ignores the WebKit scrollbar
 pseudos; those surfaces also set `scrollbar-width` and `scrollbar-color`
 inside `@supports (-moz-appearance: none)`, which Chromium (native Desktop
@@ -54,19 +60,19 @@ Runtime seams the build relies on:
   automatically.
 - The app stamps `data-hermes-theme` / `data-hermes-mode` on `:root`; every
   clarity-layer rule is scoped to those attributes.
-- **Global scale is now theme data, not CSS:** `typography.baseSize: 1.125rem`
-  (18px) is painted as `--dt-base-size` and consumed by
-  `html { font-size: var(--dt-base-size, 0.875rem) }` in the app's
-  `styles.css`. The old `font-size: 18px !important` override on the scoped
-  `:root` is retired.
+- **Global scale is app-owned, not theme data:** Lumen sets no
+  `typography.baseSize`. The redesign's stylesheet declares
+  `--dt-base-size: 1rem` on `:root` and `html` consumes it; when a theme
+  omits the field, `applyTheme` drops any inline value (the #41766
+  stale-knob fix), so switching skins cannot carry a scale across.
 - Hermes owns the Kanban board and centered task dialog. Its native dialog
-  width is `min(62rem, 94vw)`; the shared base size keeps that cap near
-  1116px. Lumen only colors the Activity, Runs, and Worker log feed surfaces
+  width is `min(62rem, 94vw)` at the app's own scale; Lumen only colors the
+  Activity, Runs, and Worker log feed surfaces
   and muted run badges; it does not change native dimensions.
-- Theme typography uses the self-hosted Manrope faces embedded in the clarity
-  layer and `fontSans` as the fallback stack; no font network request is
-  needed. `fontMono` relies on the JetBrains Mono faces bundled by Hermes
-  Desktop, then falls back to the local system mono stack.
+- Theme typography: the theme ships **no fonts and no typography fields** —
+  every face is the app's own stock: the system UI sans, the app's
+  JetBrains-Mono-first mono, and the redesign's Mona Sans body / Oswald
+  display in the portal. Lumen is colors only.
 - Layout presets are ordinary `area: 'layouts'` contributions. The Lumen card
   is filtered by the app's `isLayoutNode` validator and applied through the
   app's own `applyTree` / `markActivePreset` path when selected.
@@ -107,10 +113,9 @@ Ordered roughly by breakage likelihood:
 4. **Sidebar search** (`src/styles/sidebar.css` +
    `src/behaviors/sidebar-search.ts`) — the painted field box remains a
    deliberate Lumen design statement over the app's newer receded-underline
-   `SearchField`; the icon/placeholder ink rules were retired as app-owned
-   (SearchField ships `text-muted-foreground/70` and
-   `placeholder:text-muted-foreground`, and the global placeholder rule
-   covers the rest). The CSS box and `behaviors/sidebar-search.ts` still
+   `SearchField`; only its surface/border/ink is Lumen's now, all geometry
+   (height, padding, insets) is native after the sizing reset. The CSS box
+   and `behaviors/sidebar-search.ts` still
    encode the same DOM shape `sidebar-content > div > div` holding a direct
    `input[type='text']` — structural twins; change both together. The
    behavior is the only fix for click-to-focus (SearchField still has no
@@ -144,18 +149,12 @@ Ordered roughly by breakage likelihood:
    `scrollbar-width: thin` plus a themed `scrollbar-color` instead
    (`scrollbar-width` only accepts auto | thin | none). Symptom: the two
    hairlines drift apart again.
-   Section spacing is also symmetric around each divider by construction: it
-   relies on the app's `SidebarGroup` padding (overridden), the header pill's
-   `SidebarSectionHeader` wrapper (`sessions-section.tsx`), and group content
-   being rendered only while a section is open. The section pill's trailing
-   action cluster (the header's last child holding the "+" and filter-menu
-   controls) is capped to the pill's 1.25rem content box via the app's
-   `size-6` utility on those controls. Native Desktop always takes that cap.
-   A Webapp tab takes it only for a fine pointer; a coarse pointer keeps the
-   app's `size-6` so the controls are not forced under the touch size the
-   rest of the browser host uses. Symptom: icon-bearing headers
-   (Projects) grow taller than icon-less ones (Pinned) again if the app stops
-   using `size-6` on those controls.
+   Section spacing, the header pill's box, and the trailing action cluster's
+   size are all native after the sizing reset — Lumen paints only the pill's
+   tint and radius. The old 1.25rem cap on the `size-6` header controls is
+   retired; if icon-bearing headers (Projects) ever render taller than
+   icon-less ones (Pinned) again, that is an upstream regression, not a
+   Lumen one.
 8. **App token overrides** (`src/styles/tokens.css`) — pins
    `--ui-text-*`, `--ui-stroke-*`, `--ui-bg-*`, `--ui-row-*`/`--ui-control-*`,
    `--ui-selection-background`, `--ui-inline-code-*`, `--stroke-nous`,
@@ -195,7 +194,8 @@ Ordered roughly by breakage likelihood:
     carry `tooltip-trigger` (Tip) and rows carry `context-menu-trigger`
     (bot rows also carry `data-roster-key`) — never style roster children by
     `data-slot='row-button'`. The search-field rules encode the toolbar row's
-    utility chain and the `div:has(> input[type='text'])` SearchField wrapper.
+    utility chain and the `div:has(> input[type='text'])` SearchField wrapper
+    (surface only — geometry is native).
     The group-chat room was redesigned upstream around a centered `max-w-3xl`
     log grid (`grid-cols-[minmax(0,1fr)] gap-0.5 py-4`) with message rows
     carrying `data-room-message`; the app itself paints user bodies with
@@ -206,9 +206,10 @@ Ordered roughly by breakage likelihood:
     child carrying `border-(--ui-stroke-secondary)`; the activity divider
     moved to the tertiary token and the composer grew its own
     `room-composer-surface`, so both stay native). Roster styling also reads
-    `data-slot='bots-section'`, `data-slot='connection-glyph'`, heading child
-    spans (`min-w-0 flex-1`, `tabular-nums`) and the roster typography size
-    utilities. Symptom: the pane reverts to the darker zone chrome, or the
+    `data-slot='bots-section'`, `data-slot='connection-glyph'`, and heading
+    child spans (`min-w-0 flex-1`, `tabular-nums`); heading and row text
+    sizes are native after the sizing reset. Symptom: the pane reverts to
+    the darker zone chrome, or the
     heading pills, row outlines, search-field surface and scrollbar stop
     applying.
 12. **Sessions section glyphs** (`src/behaviors/section-glyphs.ts` and
@@ -223,6 +224,29 @@ Ordered roughly by breakage likelihood:
     `styles.css`).
     Symptom: section icons fall back to plain dither squares, or a renamed
     section receives the wrong glyph.
+13. **Portal shell token pins** (`src/styles/tokens.css`) — while the
+    redesign runs (`data-shell='portal'` on the root, stamped by
+    `store/shell-variant.ts`; absent under the classic shell), Lumen pins the
+    shell's brand accent family (`--portal-raw-accent`, `-on`,
+    `-ink-light`, `-ink-dark` — every brand mix derives from them), the
+    chrome hover steps (`--portal-surface-chrome*`, `--portal-text-chrome`),
+    and the page-card surfaces (`--portal-surface-card`,
+    `--portal-settings-card`, `--portal-welcome-card`,
+    `--portal-surface-collection`) to its own palette. The pin selectors match
+    the app's `[data-portal-accent]` variant specificity so they win by
+    document order; a rename of any of these tokens in
+    `apps/desktop/src/app/redesign/tokens/` makes the pin inert and the
+    surface silently reverts. Symptom: brand fills, selected chips, and the
+    focus ring return to Portal blue (or the Make-it-yours pick), chrome
+    hovers go neutral gray, cards lose their Lumen surface. The pin values
+    hold the app's ≥4.5:1 accent-contrast contract (the accent duties baked
+    into `tokens/raw.css`; recomputed for these values) — re-verify the pairs
+    if the hexes ever change. Conversation text carries no Lumen pin at all:
+    the app's chat-text-scale store (`store/chat-text-scale.ts`) writes both
+    scale vars INLINE on `:root` at boot and again on every pick — a plain
+    stylesheet pin loses to the inline values, and an !important pin would
+    fight the store on every change. Chat text size belongs to Settings ▸
+    Appearance; do not re-add a scale or font re-point pin here.
 
 Stable-by-design anchors: `data-slot` component primitives
 (`input`, `textarea`, `select-trigger`, `select-content`, `select-item`,

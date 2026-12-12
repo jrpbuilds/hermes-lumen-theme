@@ -2,6 +2,44 @@
 
 All notable Lumen releases are documented here.
 
+## [1.6.0]
+
+Hermes Desktop's redesign (design-pass-12-02) re-authored its type and
+spacing on design tokens against a larger native base. Lumen's own global
+scale — an 18px root inherited from the pre-redesign app — landed on top of
+that as a ~12.5% inflation of every element, so this release hands sizing
+back to the app entirely: Lumen paints, Hermes measures.
+
+### Added
+
+- **The redesign wears Lumen.** While the new portal shell is active, Lumen pins the shell's brand accent family (primary buttons, selected scope chips, DEFAULT/RUNNING chips, the focus ring — everything derived), the chrome hover steps, and the page-card surfaces to its own palette instead of the shell's Make-it-yours accent and neutral grays. The pinned inks hold the app's ≥4.5:1 accent-contrast contract in both modes; the classic shell is untouched.
+
+### Changed
+
+- **Colors only.** Lumen ships no fonts and no typography fields: every face is the app's own stock — the system UI sans, the JetBrains-Mono-first mono, and the redesign's Mona Sans body / Oswald display in the portal. The theme is visual color preferences, nothing else.
+
+- **The app owns the scale again.** `typography.baseSize` is gone from the
+  theme contribution. The app drops the inline `--dt-base-size` when a theme
+  stops providing the field, falling back to the redesign's own 1rem (16px)
+  base — so every rem-based size in the app renders at native redesign
+  proportions in both themes and both modes.
+- **All element sizing overrides stripped.** The sessions sidebar (section
+  spacing, header pill box, the 1.25rem cap on header action controls,
+  search-field geometry), the Bots roster (heading pill box, meta text
+  sizes, section spacing, search-field geometry, grid wrapper inset, reply
+  pill padding, room textarea padding), and the Kanban feed scroll padding
+  are all native again. What remains is paint: tints, hairlines, outlines,
+  radii, scrollbars, and the Lumen-injected section-glyph chips.
+- **Docs re-anchored.** COMPATIBILITY.md records the redesign validation
+  (`403e210263`), retires the sizing fallback entries, and flags the Webapp
+  host pass for a fresh check.
+
+### Compatibility
+
+- Validated against the Hermes Desktop redesign at hermes-agent `403e210263`
+  (2026-12-03). The Webapp host deltas still reference the pre-redesign
+  source (`d71a65744c`) and need a rendered pass against the redesign.
+
 ## [1.5.0]
 
 Hermes v0.23 opened the desktop workspace to the browser, and this release

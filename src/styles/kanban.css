@@ -42,15 +42,6 @@
     box-shadow: 0 0 0 1px var(--lumen-field-border);
 }
 
-:root[data-hermes-theme="lumen"]
-    [data-slot="dialog-content"][class~="w-[min(62rem,94vw)]"]
-    section.flex.flex-col.gap-3
-    > div.flex.flex-col.gap-4
-    > div.overflow-y-auto.overscroll-contain {
-    box-sizing: border-box;
-    padding: 0.375rem 0.5rem;
-}
-
 /* Keep failed run badges red; tint only the native muted status badge. */
 :root[data-hermes-theme="lumen"]:not([data-hermes-mode="dark"])
     [data-slot="dialog-content"][class~="w-[min(62rem,94vw)]"]

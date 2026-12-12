@@ -9,7 +9,7 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/jrpbuilds/hermes-lumen-theme/ci.yml?branch=main&label=CI)](https://github.com/jrpbuilds/hermes-lumen-theme/actions/workflows/ci.yml)
 [![Hermes Desktop](https://img.shields.io/badge/Hermes%20Desktop-theme-6558D9)](https://github.com/NousResearch/hermes-agent)
-[![Manrope](<https://img.shields.io/badge/typography-Manrope%20(self--hosted)-444>)](https://fonts.google.com/specimen/Manrope)
+[![Colors only](<https://img.shields.io/badge/scope-colors%20only%20(no%20font%20overrides)-444>)](README.md#what-it-changes)
 
 </div>
 
@@ -85,10 +85,12 @@ A release install without Node (curl the tagged `install.sh`) is documented in
 
 ## What it changes
 
-- **Clearer visual hierarchy** — tuned palettes, terminal ANSI colours,
-  stronger text contrast and a readable 18px type scale.
+- **Clearer visual hierarchy** — tuned palettes, terminal ANSI colours and
+  stronger text contrast at the app's own native scale.
 - **Better dense-work surfaces** — refined sessions and Bots panels, sidebar
   search, controls and capability pages.
+- **At home in the redesign** — the new desktop shell's brand accents, chrome
+  hovers and page cards follow Lumen's palette in both modes.
 - **Useful interaction polish** — visible focus states, better dropdowns and a
   full clickable area for sidebar search.
 - **A ready-to-use workspace** — a Lumen layout in the layout picker for

@@ -119,21 +119,13 @@ describe("theme contribution", () => {
         expect(theme.darkColors).not.toEqual(theme.colors)
     })
 
-    it("ships sans and mono typography", () => {
-        const typography = theme.typography ?? {}
-
-        expect(typography.fontSans?.length).toBeGreaterThan(0)
-        expect(typography.fontMono?.length).toBeGreaterThan(0)
-        expect(typography.fontSans).toMatch(/^Manrope,/)
-        expect(typography.fontUrl).toBeUndefined()
-    })
-
-    it("scales the root through the app's baseSize field, not a CSS override", () => {
-        // 1.125rem = 18px, the scale the clarity layer used to force with
-        // `font-size: 18px !important` on the scoped :root. The app now
-        // paints typography.baseSize as --dt-base-size on the real :root
-        // (themes/context.tsx), so the override is retired.
-        expect(theme.typography?.baseSize).toBe("1.125rem")
+    it("ships no typography — colors only", () => {
+        // The theme is visual color preferences: every face is the app's own
+        // stock (system UI sans, JetBrains-Mono-first mono, the redesign's
+        // Mona Sans/Oswald in the portal), and the app drops the inline
+        // --dt-base-size when the theme stops providing the field. The
+        // source-level baseSize guard lives in theme-contracts.test.ts.
+        expect(theme.typography).toBeUndefined()
     })
 })
 

@@ -72,7 +72,7 @@ new and removed plugin folders, not edits to one that is already loaded.
 | Path                    | What it is                                                                          |
 | ----------------------- | ----------------------------------------------------------------------------------- |
 | `src/plugin.ts`         | Entry: registers theme + layout, injects the clarity-layer stylesheet               |
-| `src/theme.ts`          | The `DesktopTheme` contribution (palette selection + typography)                    |
+| `src/theme.ts`          | The `DesktopTheme` contribution (palette selection — colors only)                   |
 | `src/palettes.ts`       | Light/dark color sets and terminal ANSI palettes — single source of truth for color |
 | `src/lumen-layout.ts`   | The workspace layout tree contributed to the `layouts` area                         |
 | `src/behaviors/`        | DOM behaviors (sidebar search focus and section glyph injection)                    |

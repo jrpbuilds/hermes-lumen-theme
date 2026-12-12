@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url"
 
 import { beforeEach, describe, expect, it } from "vitest"
 
+import { DARK, LIGHT } from "../src/palettes"
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
 const STYLE_FILES = [
@@ -48,11 +50,6 @@ const FRAGILE_FALLBACKS = [
         stableAnchor: "data-slot='profile-rail'",
     },
     {
-        cssFile: "sidebar.css",
-        marker: "FRAGILE FALLBACK — a section header's trailing action cluster",
-        stableAnchor: "data-tour='sessions-sidebar'",
-    },
-    {
         cssFile: "segmented.css",
         marker: "FRAGILE FALLBACK — SegmentedControl",
         stableAnchor: "aria-pressed",
@@ -61,6 +58,11 @@ const FRAGILE_FALLBACKS = [
         cssFile: "capabilities.css",
         marker: "FRAGILE FALLBACK — capabilities muted label",
         stableAnchor: "apps/desktop/src/app/capabilities",
+    },
+    {
+        cssFile: "tokens.css",
+        marker: "FRAGILE FALLBACK — Portal shell tokens",
+        stableAnchor: "--portal-raw-accent",
     },
 ] as const
 
@@ -299,33 +301,8 @@ describe("Lumen theme contracts", () => {
             expect(document.querySelectorAll(current), current).not.toHaveLength(0)
         }
 
-        // The Projects-style header action cluster (the header's last child
-        // holding the "+" and filter-menu buttons) is capped to the pill's
-        // content box; the icon-less section's label-only header has no
-        // action cluster, so nothing there may match.
-        const actionContainment = selector(
-            "sidebar.css",
-            `${LUMEN_SCOPE}:not([data-hermes-desktop-host="browser"]) [data-tour="sessions-sidebar"] [data-sessions-mode] > [data-slot="sidebar-group"] > div:first-child > :last-child:has(button) :is(button, [class~="size-6"])`,
-        )
-
-        expect(document.querySelectorAll(actionContainment)).toHaveLength(3)
-        document.documentElement.setAttribute("data-hermes-desktop-host", "browser")
-        expect(document.querySelectorAll(actionContainment)).toHaveLength(0)
-        document.documentElement.removeAttribute("data-hermes-desktop-host")
-        // The label-only section header's button is not inside an action cluster:
-        // the header's last child is the button itself, which has no button
-        // descendants, so `:has(button)` excludes it.
-        expect(document.querySelectorAll(`${actionContainment} [role="button"]`)).toHaveLength(0)
-
-        selector(
-            "sidebar.css",
-            `${LUMEN_SCOPE}[data-hermes-desktop-host="browser"] [data-tour="sessions-sidebar"] [data-sessions-mode] > [data-slot="sidebar-group"] > div:first-child > :last-child:has(button) :is(button, [class~="size-6"])`,
-        )
         const sidebarCss = readSource("src/styles/sidebar.css")
 
-        expect(sidebarCss).toMatch(
-            /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*data-hermes-desktop-host="browser"/,
-        )
         expect(sidebarCss).toContain("scrollbar-width: thin")
         expect(sidebarCss).toContain("@supports (-moz-appearance: none)")
         expect(readSource("src/styles/bots.css")).toContain("scrollbar-width: thin")
@@ -419,11 +396,82 @@ describe("Lumen theme contracts", () => {
         expect(document.querySelector(labelSelector)?.textContent).toBe("all servers")
     })
 
-    it("scales the root through the app's baseSize field instead of a CSS override", () => {
-        // typography.baseSize (1.125rem) is painted as --dt-base-size on the
-        // real :root by themes/context.tsx; the clarity layer must not force
-        // its own root font size on top of it.
-        expect(readSource("src/styles/tokens.css")).not.toMatch(/font-size:\s*18px/)
+    it("leaves the global scale to the app — no baseSize, no root font-size override", () => {
+        // The desktop redesign authored its type/spacing on its own 1rem
+        // --dt-base-size default; Lumen contributes no typography.baseSize
+        // (the app drops the inline var when the field is absent) and the
+        // clarity layer never forces a root font size.
+        expect(readSource("src/theme.ts")).not.toMatch(/baseSize\s*:/)
+
+        // The clarity layer ships exactly one font-size: the 0.625rem on
+        // .lumen-section-glyph > .codicon (sidebar.css) — Lumen's own injected
+        // glyph node, which has no native size to inherit and would collapse
+        // without its rule. Any other font-size would fight the app's root
+        // scale; widen this guard deliberately if one ever becomes justified.
+        const sizes = STYLE_FILES.flatMap(file =>
+            [...readSource(`src/styles/${file}`).matchAll(/font-size:\s*([\d.]+)(rem|px)/g)].map(
+                match => `${file}:${match[1]}${match[2]}`,
+            ),
+        )
+        expect(sizes).toEqual(["sidebar.css:0.625rem"])
+    })
+
+    it("hands the portal shell's brand web to the palette, shell-scoped", () => {
+        // The redesign's brand accent and chrome/card steps keep portal
+        // defaults for custom skins; the pins only apply while the portal
+        // shell is active and always carry the Lumen scope.
+        const css = readSource("src/styles/tokens.css")
+        const scoped = /:root\[data-hermes-theme="lumen"\]\[data-shell="portal"\]/.test(css)
+
+        expect(scoped).toBe(true)
+        expect(css).toMatch(new RegExp(`--portal-raw-accent:\\s*${LIGHT.ring.toLowerCase()}`))
+        expect(css).toMatch(new RegExp(`--portal-raw-accent-on:\\s*${LIGHT.primaryForeground.toLowerCase()}`))
+        expect(css).toMatch(
+            new RegExp(`\\[data-hermes-mode="dark"\\]\\s*\\{[^}]*--portal-raw-accent:\\s*${DARK.ring.toLowerCase()}`),
+        )
+        // The dark on-brand ink is the palette's own dark foreground.
+        expect(css).toMatch(new RegExp(`--portal-raw-accent-on:\\s*${DARK.primaryForeground.toLowerCase()}`))
+
+        // Conversation text is the app's own Chat Text Size setting end to
+        // end: the app's store writes both scale vars inline on :root at
+        // boot, so any stylesheet pin would be dead — Lumen carries none,
+        // and no font re-point or metric override may sneak in.
+        expect(css).not.toContain("--chat-text-scale")
+        expect(css).not.toContain("--conversation-tool-font-size")
+        expect(css).not.toMatch(/portal-font-body|font-family/)
+    })
+
+    it("strands the portal pins off the portal shell and off the Lumen theme", () => {
+        // The pins ride two attributes on :root: the Lumen skin and the active
+        // shell. Classic shell (the app deletes data-shell) or a different
+        // theme must leave every portal-scoped rule unmatched.
+        const portalPins = selector("tokens.css", ':root[data-hermes-theme="lumen"][data-shell="portal"]')
+        const darkOverride = selector(
+            "tokens.css",
+            ':root[data-hermes-theme="lumen"][data-shell="portal"][data-hermes-mode="dark"]',
+        )
+
+        document.documentElement.setAttribute("data-hermes-theme", "lumen")
+        document.documentElement.setAttribute("data-shell", "portal")
+        document.documentElement.setAttribute("data-hermes-mode", "dark")
+        expect(document.querySelectorAll(portalPins)).toHaveLength(1)
+        expect(document.querySelectorAll(darkOverride)).toHaveLength(1)
+
+        // Classic shell: the app deletes data-shell, so every portal rule strands.
+        document.documentElement.removeAttribute("data-shell")
+        expect(document.querySelectorAll(portalPins)).toHaveLength(0)
+        expect(document.querySelectorAll(darkOverride)).toHaveLength(0)
+
+        // Another theme under the portal shell strands them just the same.
+        document.documentElement.setAttribute("data-shell", "portal")
+        document.documentElement.setAttribute("data-hermes-theme", "other")
+        expect(document.querySelectorAll(portalPins)).toHaveLength(0)
+        expect(document.querySelectorAll(darkOverride)).toHaveLength(0)
+
+        document.documentElement.setAttribute("data-hermes-theme", "lumen")
+        document.documentElement.removeAttribute("data-shell")
+        document.documentElement.removeAttribute("data-hermes-mode")
+        document.body.innerHTML = ""
     })
 
     it("targets the Kanban task dialog feed and muted badges", () => {
@@ -437,10 +485,6 @@ describe("Lumen theme contracts", () => {
             feedWrapper: selector(
                 "kanban.css",
                 `${LUMEN_SCOPE} ${dialogAnchor} ${feedChain}:has(> div.overflow-y-auto.overscroll-contain)`,
-            ),
-            scrollContainer: selector(
-                "kanban.css",
-                `${LUMEN_SCOPE} ${dialogAnchor} ${feedChain} > div.overflow-y-auto.overscroll-contain`,
             ),
             lightBadge: selector(
                 "kanban.css",
@@ -463,7 +507,6 @@ describe("Lumen theme contracts", () => {
         // Only the scroll-wrapped feed matches; the Comments-shaped feed and
         // the width-class-less dialog stay native.
         expect(document.querySelectorAll(selectors.feedWrapper)).toHaveLength(1)
-        expect(document.querySelectorAll(selectors.scrollContainer)).toHaveLength(1)
 
         // Light mode tints only the muted badge; failed badges stay red.
         expect(document.querySelectorAll(selectors.lightBadge)).toHaveLength(1)

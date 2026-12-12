@@ -291,12 +291,6 @@ const EXPECTATIONS: Expectation[] = [
     },
     {
         selector:
-            "[data-slot='bots-roster'] button:is([data-roster-key], [data-slot='context-menu-trigger']) .text-\\(--ui-text-tertiary\\)",
-        gateway: 2,
-        flat: 0,
-    },
-    {
-        selector:
             "[data-slot='bots-roster'] button:is([data-roster-key], [data-slot='context-menu-trigger']) [class*='text-[0.6875rem]']",
         gateway: 3,
         flat: 0,
@@ -310,11 +304,6 @@ const EXPECTATIONS: Expectation[] = [
         selector: "[data-slot='bots-roster'] button.uppercase.tracking-wider > span.tabular-nums",
         gateway: 2,
         flat: 1,
-    },
-    {
-        selector: "[data-slot='bots-roster'] button.uppercase.tracking-wider + div.grid",
-        gateway: 2,
-        flat: 0,
     },
     {
         selector: "[data-slot='bots-roster'] div.grid[class*='grid-cols-[minmax(0,1fr)_auto]']",

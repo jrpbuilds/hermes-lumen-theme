@@ -12,7 +12,6 @@ const installs = vi.hoisted(() => ({
 
 vi.mock("../src/behaviors/section-glyphs", () => ({ installSectionGlyphs: installs.section }))
 vi.mock("../src/behaviors/sidebar-search", () => ({ installSidebarSearchFocus: installs.search }))
-vi.mock("../src/fonts", () => ({ manropeCss: "" }))
 vi.mock("../src/styles/bots.css", () => ({ default: "" }))
 vi.mock("../src/styles/capabilities.css", () => ({ default: "" }))
 vi.mock("../src/styles/composer.css", () => ({ default: "" }))

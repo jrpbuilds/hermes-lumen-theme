@@ -13,9 +13,9 @@
 
 :root[data-hermes-theme="lumen"] {
     /*
-   * Global UI scale comes from the theme's `typography.baseSize` (18px),
-   * painted by the app as --dt-base-size on the real :root — no CSS
-   * override needed (see src/theme.ts and docs/COMPATIBILITY.md).
+   * Global UI scale is the app's own (the redesign's 1rem --dt-base-size
+   * default). Lumen contributes no baseSize and forces no root font size —
+   * see src/theme.ts and docs/COMPATIBILITY.md.
    */
 
     /* Brand accent — tracks the palette ring (== primary) in both modes. */
@@ -114,6 +114,75 @@
    app's neutral light-mode card mix. Dark mode keeps the app's existing mix. */
 :root[data-hermes-theme="lumen"]:not([data-hermes-mode="dark"]) {
     --dt-user-bubble: var(--theme-bubble-seed);
+}
+
+/* ==========================================================================
+   Portal shell (the desktop redesign)
+   ========================================================================== */
+
+/*
+ * The redesign runs as a "portal" shell (store/shell-variant.ts stamps
+ * data-shell="portal" on the same root that carries data-hermes-theme; the
+ * classic shell deletes the attribute, so these pins are inert there and
+ * classic keeps reading the palette directly). The shell already maps its
+ * surfaces onto Lumen's seeds for a custom skin, but keeps its own brand
+ * accent (Make-it-yours blue/violet/…) and neutral chrome steps — this block
+ * hands both back to Lumen.
+ *
+ * FRAGILE FALLBACK — Portal shell tokens: the accent family
+ * (--portal-raw-accent/-on/-ink-light/-ink-dark) feeds every derived brand
+ * mix (selected chips, focus ring, nav handle, control-toggled), so one
+ * rename in apps/desktop/src/app/redesign/tokens/ silences the whole web.
+ * Specificity matches the app's [data-portal-accent] variant blocks (0,3,0),
+ * so these win by document order; the mode override below is (0,4,0).
+ *
+ * Accent contract: the app requires ≥4.5:1 for the on-brand ink on the fill,
+ * the brand ink on every panel, and the brand ink on a brand selection —
+ * duties baked into the redesign's raw primitives (tokens/raw.css; light
+ * selections tint the accent 12%, dark 25%). Recomputed numerically for these
+ * values against both the shell's panels and Lumen's seeds — light 5.31 /
+ * 11.17 / 9.55, dark 6.86 / 7.39 / 4.72. The brand inks are not the ring
+ * itself: light uses the palette's authored accent foreground (#332d71) and
+ * dark a lightened ring, the same fill-bright/ink-lightened split the app's
+ * own violet accent ships.
+ */
+
+:root[data-hermes-theme="lumen"][data-shell="portal"] {
+    /* Brand accent — Lumen's ring; the whole derived brand web speaks it. */
+    --portal-raw-accent: #6558d9;
+    --portal-raw-accent-on: #ffffff;
+    --portal-raw-accent-ink-light: #332d71;
+    --portal-raw-accent-ink-dark: #a9a3ff;
+
+    /* Chat body face — none. The shell's own faces render (Mona Sans body,
+       Oswald display); a chat font picked in Appearance leads as the app
+       designed. Lumen carries no fonts. */
+
+    /* Chrome hovers — Lumen's control language instead of the custom skin's
+       neutral ink steps (titlebar, rails, global nav). */
+    --portal-surface-chrome: color-mix(in srgb, var(--ui-control-hover-background) 60%, transparent);
+    --portal-surface-chrome-hover: var(--ui-control-hover-background);
+    --portal-surface-chrome-pressed: var(--ui-control-active-background);
+    --portal-text-chrome: var(--ui-text-secondary);
+
+    /* Page cards — Lumen's authored card surface on Overview, Settings, and
+       the welcome/collection tiles. */
+    --portal-surface-card: var(--ui-bg-card);
+    --portal-settings-card: var(--ui-bg-card);
+    --portal-welcome-card: var(--ui-bg-card);
+    --portal-surface-collection: var(--ui-bg-card);
+}
+
+/*
+ * Mode override (0,4,0). The inks do not change between modes — they are
+ * re-declared so the whole accent family re-pins at (0,4,0) and no shell
+ * variant block can win one member back by order alone.
+ */
+:root[data-hermes-theme="lumen"][data-shell="portal"][data-hermes-mode="dark"] {
+    --portal-raw-accent: #9b92ff;
+    --portal-raw-accent-on: #14161a;
+    --portal-raw-accent-ink-light: #332d71;
+    --portal-raw-accent-ink-dark: #a9a3ff;
 }
 
 /* ==========================================================================

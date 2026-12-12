@@ -38,16 +38,10 @@
  * buttons; rows never are. The pill mirrors the sessions section header.
  */
 :root[data-hermes-theme="lumen"] [data-slot="bots-roster"] button.uppercase.tracking-wider {
-    /* Taller than the sessions pill floor: this pill also carries a glyph + caret. */
-    min-height: 1.875rem;
-    box-sizing: border-box;
     /* Sessions pill label typography (SidebarPanelLabel). */
-    font-size: 0.64rem;
     letter-spacing: 0.16em;
     background: var(--lumen-sidebar-section-tint);
     border-radius: 0.25rem;
-    /* !important beats the button's own px/py utilities. */
-    padding: 0.1875rem 0.375rem 0.1875rem 0.5625rem !important;
     transition:
         background-color 120ms ease,
         box-shadow 120ms ease;
@@ -59,8 +53,8 @@
 
 /*
  * Top-level headings — Group chats, each gateway bucket, and (in the flat
- * shape) the user sections. `margin-top: 0` hands the vertical rhythm to the
- * divider rule below.
+ * shape) the user sections. Vertical rhythm stays native; the accent rail is
+ * Lumen's.
  */
 :root[data-hermes-theme="lumen"] [data-slot="bots-roster"] > div > div > button.uppercase.tracking-wider,
 :root[data-hermes-theme="lumen"]
@@ -68,7 +62,6 @@
     > div
     > [data-slot="bots-section"]
     button.uppercase.tracking-wider {
-    margin-top: 0;
     color: var(--theme-primary);
     box-shadow: inset 2px 0 0 color-mix(in srgb, var(--lumen-accent) 75%, transparent);
 }
@@ -139,19 +132,10 @@
  * One hairline per top-level section, matching the sessions sidebar. In the
  * flat shape the user sections ARE the top level, so they inherit the rule;
  * sections nested inside a gateway bucket keep the drop zone's own left rail.
+ * Spacing around the hairline stays native.
  */
 :root[data-hermes-theme="lumen"] [data-slot="bots-roster"] > div > div {
     border-top: 1px solid var(--lumen-sidebar-divider);
-    margin-top: 0.375rem;
-    padding-top: 0.375rem;
-}
-
-/*
- * Match the sessions' ~9px header-to-content rhythm; top-level headers are
- * the only buttons followed directly by their content grid.
- */
-:root[data-hermes-theme="lumen"] [data-slot="bots-roster"] button.uppercase.tracking-wider + div.grid {
-    padding-top: 0.375rem;
 }
 
 /* ==========================================================================
@@ -229,21 +213,13 @@
 }
 
 /*
- * Meta lines at the sessions' 0.625rem density; ages lift to tertiary ink.
+ * Meta lines keep their native size; ages lift to tertiary ink.
  * The selected-row bump above still wins on active rows via its !important.
  */
 :root[data-hermes-theme="lumen"]
     [data-slot="bots-roster"]
     button:is([data-roster-key], [data-slot="context-menu-trigger"])
-    .text-\(--ui-text-tertiary\) {
-    font-size: 0.625rem;
-}
-
-:root[data-hermes-theme="lumen"]
-    [data-slot="bots-roster"]
-    button:is([data-roster-key], [data-slot="context-menu-trigger"])
     [class*="text-[0.6875rem]"] {
-    font-size: 0.625rem;
     color: var(--ui-text-tertiary);
 }
 
@@ -256,7 +232,6 @@
  */
 :root[data-hermes-theme="lumen"] [data-slot="bots-roster"] div.grid[class*="grid-cols-[minmax(0,1fr)_auto]"] {
     border-radius: 0.375rem;
-    padding-inline-end: 0.375rem;
     transition:
         background-color 120ms ease,
         box-shadow 120ms ease;
@@ -303,11 +278,6 @@
     div.flex.h-full.flex-col:has(> div.flex.items-center.justify-between.gap-2.px-2\.5.pt-2\.5.pb-1\.5)
     > div.flex.min-w-0.items-center.gap-1.px-2\.5.pb-1\.5
     > div:has(> input[type="text"]) {
-    box-sizing: border-box;
-    /* Flush with the roster rows' left content edge. */
-    min-height: 1.875rem;
-    margin-left: -0.25rem;
-    padding-inline: 0.5rem;
     background: var(--lumen-field-surface);
     border: 1px solid var(--lumen-field-border) !important;
     border-radius: 0.375rem;
@@ -358,22 +328,16 @@
     background: color-mix(in srgb, var(--lumen-accent) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--lumen-accent) 30%, transparent);
     border-radius: 0.25rem;
-    padding: 0.1875rem 0.5rem !important;
-    margin-bottom: 0.25rem;
 }
 
 /*
- * The room's mention textarea rides high against its buttons for two
- * compounding reasons, both fixed here: inline-level flow puts the baseline
- * at the box's bottom edge (overflow-y: auto), so the wrapper's strut parks
- * ~6px below it and the buttons center lower than the input — block flow
- * removes the strut. And the composer's min-height knob outruns
- * `field-sizing: content`'s one-line box, leaving the line high inside —
- * split that slack into the padding instead.
+ * The room's mention textarea parks its baseline at the box's bottom edge in
+ * inline-level flow (overflow-y: auto), so the wrapper's strut lifts the
+ * buttons off the input — block flow removes the strut. Geometry stays
+ * native.
  */
 :root[data-hermes-theme="lumen"] div.relative.flex.h-full.flex-col textarea[data-slot="textarea"] {
     display: block;
-    padding-block: calc((2.25rem - 2px - 1rem) / 2);
 }
 
 /*

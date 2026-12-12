@@ -18,7 +18,6 @@ import { THEMES_AREA } from "@hermes/plugin-sdk"
 
 import { installSectionGlyphs } from "./behaviors/section-glyphs"
 import { installSidebarSearchFocus } from "./behaviors/sidebar-search"
-import { manropeCss } from "./fonts"
 import { layoutContribution } from "./lumen-layout"
 import botsCss from "./styles/bots.css"
 import capabilitiesCss from "./styles/capabilities.css"
@@ -40,7 +39,6 @@ const STYLE_ID = `${THEME_NAME}-styles`
  * in the original clarity-layer order.
  */
 const CSS = [
-    manropeCss,
     tokensCss,
     conversationCss,
     formsCss,

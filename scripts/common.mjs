@@ -60,8 +60,7 @@ export function buildOptions(outfile) {
         legalComments: "inline",
         banner: { js: BANNER },
         // Styles are inlined as strings and concatenated at runtime by plugin.ts.
-        // Font assets use data URLs so the single-file plugin stays offline-capable.
-        loader: { ".css": "text", ".woff2": "dataurl" },
+        loader: { ".css": "text" },
         // The SDK is rewritten to a live shim by the app's runtime loader; it must
         // survive as a bare import in the artifact.
         external: ["@hermes/plugin-sdk"],
